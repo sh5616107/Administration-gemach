@@ -334,8 +334,8 @@ export default function Dashboard() {
         borrowerName: `${borrower.first_name} ${borrower.last_name}`,
         borrowerEmail: borrower.email,
         totalDebt: borrower.total_debt,
-        loans: activeLoans.map(l => ({
-          id: l.id,
+        loans: activeLoans.map((l, index) => ({
+          id: index + 1, // Use sequential number instead of UUID
           amount: l.amount,
           loanDate: l.loan_date,
           remaining: l.remaining || 0,

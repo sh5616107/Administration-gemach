@@ -37,3 +37,29 @@ export function formatHashId(id: string): string {
   if (!id) return ''
   return '#' + id.substring(0, 6).toUpperCase()
 }
+
+/**
+ * מספור רץ ידידותי למשתמש (1, 2, 3...) לרשומות שאין להן מספר משלהן
+ * (למשל הפקדות), במקום להציג את ה-UUID הפנימי.
+ * המספור לפי סדר כרונולוגי (הישנה = 1), כך שאותה הפקדה מקבלת אותו מספר
+ * בלי קשר לסדר שבו הרשימה מוצגת (דוח מפקיד, היסטוריית איש קשר וכו').
+ */
+export function buildSequentialNumbers<T extends { id: string | number; created_at?: string }>(
+  items: T[],
+  getDate: (item: T) => string | undefined
+): Map<string, number> {
+  const time = (s?: string) => {
+    const t = s ? new Date(s).getTime() : NaN
+    return Number.isNaN(t) ? Number.POSITIVE_INFINITY : t
+  }
+  const sorted = items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) =>
+      time(getDate(a.item)) - time(getDate(b.item)) ||
+      time(a.item.created_at) - time(b.item.created_at) ||
+      a.index - b.index
+    )
+  const map = new Map<string, number>()
+  sorted.forEach(({ item }, i) => map.set(String(item.id), i + 1))
+  return map
+}

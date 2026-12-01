@@ -643,7 +643,7 @@ export async function autoCreateRecurringLoans(): Promise<void> {
         // Add this to the alerts that will be shown to the user
         missedLoansAlerts.push({
           loanId: loan.id,
-          borrowerName: loan.borrower_name || `Loan #${loan.id}`,
+          borrowerName: loan.borrower_name || `הלוואה #${loan.loan_number}`,
           monthsMissed: monthsDiff - 1, // -1 because we're creating current month
           lastLoanDate: loan.loan_date,
           currentRecurringNumber: currentRecurringNumber,

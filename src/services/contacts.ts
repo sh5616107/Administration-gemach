@@ -6,6 +6,7 @@
  */
 
 import { toLocalDateStr } from '../utils/localDate'
+import { buildSequentialNumbers } from '../utils/formatId'
 import {
   UnifiedContact,
   ContactRole,
@@ -573,7 +574,7 @@ export async function getContactActivity(phone: string): Promise<ContactActivity
           date: repayment.payment_date,
           amount: repayment.amount,
           status: 'completed',
-          description: `פירעון להלוואה #${loan.id}`,
+          description: `פירעון להלוואה #${loan.loan_number}`,
           related_entity_id: repayment.id
         })
       }
@@ -620,6 +621,8 @@ export async function getContactActivity(phone: string): Promise<ContactActivity
   if (contact.depositor_id) {
     // ✅ תיקון: שימוש ב-depositRepository במקום db.query
     const deposits = await depositRepository.getByDepositor(contact.depositor_id)
+    // מספר רץ ידידותי (זהה לדוח המפקיד) במקום ה-UUID הפנימי
+    const depositNumbers = buildSequentialNumbers(deposits, d => d.deposit_date)
     for (const deposit of deposits) {
       activities.push({
         id: `deposit-${deposit.id}`,
@@ -638,7 +641,7 @@ export async function getContactActivity(phone: string): Promise<ContactActivity
           date: (deposit as any).withdrawal_date,
           amount: (deposit as any).withdrawn_amount || deposit.amount,
           status: 'completed',
-          description: `משיכת הפקדה #${deposit.id}`,
+          description: `משיכת הפקדה #${depositNumbers.get(String(deposit.id))}`,
           related_entity_id: deposit.id
         })
       }
