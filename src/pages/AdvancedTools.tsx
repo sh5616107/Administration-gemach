@@ -841,11 +841,8 @@ export default function AdvancedTools() {
           const withdrawals = await depositWithdrawalsService.getByDeposit(deposit.id)
           const totalWithdrawn = withdrawals.reduce((sum, w) => sum + w.amount, 0)
           
-          // חישוב סכום בפועל להפקדה מחזורית
-          let depositAmount = deposit.amount
-          if (deposit.is_recurring === 1 && deposit.recurring_deposit_number) {
-            depositAmount = deposit.amount * deposit.recurring_deposit_number
-          }
+          // כל הפקדה מחזורית היא שורה עצמאית בסכום שלה; אין להכפיל במספר ההפקדה בסדרה
+          const depositAmount = deposit.amount
           
           return {
             ...deposit,
@@ -964,10 +961,8 @@ export default function AdvancedTools() {
       // חישוב סך ההפקדות עם ניכוי משיכות - בדיוק כמו getDashboardStats (על כל ההפקדות)
       let totalDepositsIn = 0
       for (const d of allDeposits) {
-        let depositAmount = d.amount || 0
-        if (d.is_recurring === 1 && d.recurring_deposit_number) {
-          depositAmount = (d.amount || 0) * d.recurring_deposit_number
-        }
+        // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+        const depositAmount = d.amount || 0
         
         // הפחתת משיכות
         const withdrawals = await depositWithdrawalsService.getByDeposit(d.id)

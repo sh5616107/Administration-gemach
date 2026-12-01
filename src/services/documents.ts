@@ -5,6 +5,7 @@ import html2canvas from 'html2canvas'
 import { DocumentLayoutConfig } from '../types/documentLayout'
 import { requestEmailCompose, isEmailContentEmpty } from './emailComposeBridge'
 import { DONATION_DOC_TITLE, DEPOSIT_DOC_TITLE, renderNonTaxDisclaimer } from './documentConstants'
+import { buildSequentialNumbers } from '../utils/formatId'
 
 // Debug log function
 const debugLog = (message: string, data?: unknown) => {
@@ -1676,6 +1677,8 @@ export function buildDepositorReportHtml(data: DepositorReportData, layout?: Doc
   const today = new Date().toLocaleDateString('he-IL')
   const showHebrew = data.dateFormat === 'combined'
   const withdrawalsDetailsVisible = isSystemBlockVisible('withdrawalsDetails', layout)
+  // מספר רץ ידידותי במקום ה-UUID הפנימי של ההפקדה
+  const depositNumbers = buildSequentialNumbers(data.deposits, d => d.deposit_date)
 
   const depositsHtml = data.deposits.map(dep => {
     // BUG FIX: removed `* recurring_deposit_number` multiplication (and the
@@ -1700,7 +1703,7 @@ export function buildDepositorReportHtml(data: DepositorReportData, layout?: Doc
 
     return `
     <tr style="background: ${remaining === 0 ? '#f5f5f5' : 'white'};">
-      <td>${dep.id}</td>
+      <td>${depositNumbers.get(String(dep.id)) ?? ''}</td>
       <td>${amountDisplay}</td>
       <td>${withdrawn > 0 ? `<span style="color: #f57c00;">${formatCurrency(withdrawn)}</span>` : '-'}</td>
       <td>${remaining > 0 ? `<span style="color: #2e7d32; font-weight: bold;">${formatCurrency(remaining)}</span>` : `<span style="color: #666;">-</span>`}</td>

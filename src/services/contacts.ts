@@ -6,6 +6,7 @@
  */
 
 import { toLocalDateStr } from '../utils/localDate'
+import { buildSequentialNumbers } from '../utils/formatId'
 import {
   UnifiedContact,
   ContactRole,
@@ -390,20 +391,16 @@ async function calculateContactStats(contact: UnifiedContact): Promise<ContactSt
       
       // חישוב סה"כ הופקד (כולל מחזוריות)
       const totalDeposited = deposits.reduce((sum, d) => {
-        let depositAmount = d.amount
-        if (d.is_recurring === 1 && d.recurring_deposit_number) {
-          depositAmount = d.amount * d.recurring_deposit_number
-        }
+        // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+        const depositAmount = d.amount
         return sum + depositAmount
       }, 0)
       
       // חישוב יתרה פעילה (כולל מחזוריות, מפחיתים משיכות)
       const activeDepositAmount = await deposits.filter(d => d.status === 'active').reduce(async (sumPromise, d) => {
         const sum = await sumPromise
-        let depositAmount = d.amount
-        if (d.is_recurring === 1 && d.recurring_deposit_number) {
-          depositAmount = d.amount * d.recurring_deposit_number
-        }
+        // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+        const depositAmount = d.amount
         
         // הפחתת משיכות
         const withdrawals = await depositWithdrawalsService.getByDeposit(d.id)
@@ -508,20 +505,16 @@ export async function getContactStats(phone: string): Promise<ContactStats> {
     
     // חישוב סה"כ הופקד (כולל מחזוריות)
     const totalDeposited = deposits.reduce((sum, d) => {
-      let depositAmount = d.amount
-      if (d.is_recurring === 1 && d.recurring_deposit_number) {
-        depositAmount = d.amount * d.recurring_deposit_number
-      }
+      // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+      const depositAmount = d.amount
       return sum + depositAmount
     }, 0)
     
     // חישוב יתרה פעילה (כולל מחזוריות, מפחיתים משיכות)
     const activeDepositAmount = await deposits.filter(d => d.status === 'active').reduce(async (sumPromise, d) => {
       const sum = await sumPromise
-      let depositAmount = d.amount
-      if (d.is_recurring === 1 && d.recurring_deposit_number) {
-        depositAmount = d.amount * d.recurring_deposit_number
-      }
+      // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+      const depositAmount = d.amount
       
       // הפחתת משיכות
       const withdrawals = await depositWithdrawalsService.getByDeposit(d.id)
@@ -573,7 +566,7 @@ export async function getContactActivity(phone: string): Promise<ContactActivity
           date: repayment.payment_date,
           amount: repayment.amount,
           status: 'completed',
-          description: `פירעון להלוואה #${loan.id}`,
+          description: `פירעון להלוואה #${loan.loan_number}`,
           related_entity_id: repayment.id
         })
       }
@@ -620,6 +613,8 @@ export async function getContactActivity(phone: string): Promise<ContactActivity
   if (contact.depositor_id) {
     // ✅ תיקון: שימוש ב-depositRepository במקום db.query
     const deposits = await depositRepository.getByDepositor(contact.depositor_id)
+    // מספר רץ ידידותי (זהה לדוח המפקיד) במקום ה-UUID הפנימי
+    const depositNumbers = buildSequentialNumbers(deposits, d => d.deposit_date)
     for (const deposit of deposits) {
       activities.push({
         id: `deposit-${deposit.id}`,
@@ -638,7 +633,7 @@ export async function getContactActivity(phone: string): Promise<ContactActivity
           date: (deposit as any).withdrawal_date,
           amount: (deposit as any).withdrawn_amount || deposit.amount,
           status: 'completed',
-          description: `משיכת הפקדה #${deposit.id}`,
+          description: `משיכת הפקדה #${depositNumbers.get(String(deposit.id))}`,
           related_entity_id: deposit.id
         })
       }

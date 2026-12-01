@@ -308,7 +308,7 @@ export function validateNoDuplicateLoanNumber(
 
   if (duplicate) {
     return invalidSingle(
-      `כבר קיימת הלוואה עם מספר ${loan.recurring_loan_number} בסדרה זו (ID: ${duplicate.id})`
+      `כבר קיימת הלוואה עם מספר ${loan.recurring_loan_number} בסדרה זו`
     )
   }
 
@@ -336,7 +336,7 @@ export function validateNoDuplicateDepositNumber(
 
   if (duplicate) {
     return invalidSingle(
-      `כבר קיימת הפקדה עם מספר ${deposit.recurring_deposit_number} בסדרה זו (ID: ${duplicate.id})`
+      `כבר קיימת הפקדה עם מספר ${deposit.recurring_deposit_number} בסדרה זו`
     )
   }
 

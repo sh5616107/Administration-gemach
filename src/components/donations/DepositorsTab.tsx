@@ -96,11 +96,9 @@ export default function DepositorsTab({ onSelectDepositor, selectedDepositorId }
         
         for (const deposit of depositorDeposits) {
           // חישוב סכום בפועל להפקדה מחזורית
-          let depositAmount = deposit.amount
-          if (deposit.is_recurring === 1 && deposit.recurring_deposit_number) {
-            // הפקדה מחזורית - מכפילים בכמות ההפקדות שכבר בוצעו
-            depositAmount = deposit.amount * deposit.recurring_deposit_number
-          }
+          const depositAmount = deposit.amount
+          // כל הפקדה מחזורית היא שורה עצמאית בסכום שלה; אין להכפיל במספר ההפקדה בסדרה
+          // (כמו התיקון ב-Deposits.tsx וב-expectedFundsCalculator.ts)
           
           totalDeposited += depositAmount
           
@@ -221,10 +219,9 @@ export default function DepositorsTab({ onSelectDepositor, selectedDepositorId }
           const totalWithdrawn = withdrawals.reduce((sum, w) => sum + w.amount, 0)
           
           // חישוב סכום בפועל להפקדה מחזורית
-          let depositAmount = deposit.amount
-          if (deposit.is_recurring === 1 && deposit.recurring_deposit_number) {
-            depositAmount = deposit.amount * deposit.recurring_deposit_number
-          }
+          const depositAmount = deposit.amount
+          // כל הפקדה מחזורית היא שורה עצמאית בסכום שלה; אין להכפיל במספר ההפקדה בסדרה
+          // (כמו התיקון ב-Deposits.tsx וב-expectedFundsCalculator.ts)
           
           return {
             ...deposit,
@@ -277,10 +274,9 @@ export default function DepositorsTab({ onSelectDepositor, selectedDepositorId }
           const withdrawals = await depositWithdrawalsService.getByDeposit(deposit.id)
           const totalWithdrawn = withdrawals.reduce((sum, w) => sum + w.amount, 0)
 
-          let depositAmount = deposit.amount
-          if (deposit.is_recurring === 1 && deposit.recurring_deposit_number) {
-            depositAmount = deposit.amount * deposit.recurring_deposit_number
-          }
+          const depositAmount = deposit.amount
+          // כל הפקדה מחזורית היא שורה עצמאית בסכום שלה; אין להכפיל במספר ההפקדה בסדרה
+          // (כמו התיקון ב-Deposits.tsx וב-expectedFundsCalculator.ts)
 
           return {
             ...deposit,
