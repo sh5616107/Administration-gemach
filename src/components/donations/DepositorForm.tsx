@@ -184,10 +184,9 @@ export default function DepositorForm({ depositor, onSaved }: DepositorFormProps
           const totalWithdrawn = withdrawals.reduce((sum, w) => sum + w.amount, 0)
           
           // חישוב סכום בפועל להפקדה מחזורית
-          let depositAmount = deposit.amount
-          if (deposit.is_recurring === 1 && deposit.recurring_deposit_number) {
-            depositAmount = deposit.amount * deposit.recurring_deposit_number
-          }
+          const depositAmount = deposit.amount
+          // כל הפקדה מחזורית היא שורה עצמאית בסכום שלה; אין להכפיל במספר ההפקדה בסדרה
+          // (כמו התיקון ב-Deposits.tsx וב-expectedFundsCalculator.ts)
           
           return {
             ...deposit,
@@ -235,10 +234,9 @@ export default function DepositorForm({ depositor, onSaved }: DepositorFormProps
       
       let hasActive = false
       for (const deposit of deposits) {
-        let depositAmount = deposit.amount
-        if (deposit.is_recurring === 1 && deposit.recurring_deposit_number) {
-          depositAmount = deposit.amount * deposit.recurring_deposit_number
-        }
+        const depositAmount = deposit.amount
+        // כל הפקדה מחזורית היא שורה עצמאית בסכום שלה; אין להכפיל במספר ההפקדה בסדרה
+        // (כמו התיקון ב-Deposits.tsx וב-expectedFundsCalculator.ts)
         
         const withdrawals = await depositWithdrawalsService.getByDeposit(deposit.id)
         const totalWithdrawn = withdrawals.reduce((sum, w) => sum + w.amount, 0)

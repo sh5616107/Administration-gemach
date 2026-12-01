@@ -391,20 +391,16 @@ async function calculateContactStats(contact: UnifiedContact): Promise<ContactSt
       
       // חישוב סה"כ הופקד (כולל מחזוריות)
       const totalDeposited = deposits.reduce((sum, d) => {
-        let depositAmount = d.amount
-        if (d.is_recurring === 1 && d.recurring_deposit_number) {
-          depositAmount = d.amount * d.recurring_deposit_number
-        }
+        // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+        const depositAmount = d.amount
         return sum + depositAmount
       }, 0)
       
       // חישוב יתרה פעילה (כולל מחזוריות, מפחיתים משיכות)
       const activeDepositAmount = await deposits.filter(d => d.status === 'active').reduce(async (sumPromise, d) => {
         const sum = await sumPromise
-        let depositAmount = d.amount
-        if (d.is_recurring === 1 && d.recurring_deposit_number) {
-          depositAmount = d.amount * d.recurring_deposit_number
-        }
+        // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+        const depositAmount = d.amount
         
         // הפחתת משיכות
         const withdrawals = await depositWithdrawalsService.getByDeposit(d.id)
@@ -509,20 +505,16 @@ export async function getContactStats(phone: string): Promise<ContactStats> {
     
     // חישוב סה"כ הופקד (כולל מחזוריות)
     const totalDeposited = deposits.reduce((sum, d) => {
-      let depositAmount = d.amount
-      if (d.is_recurring === 1 && d.recurring_deposit_number) {
-        depositAmount = d.amount * d.recurring_deposit_number
-      }
+      // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+      const depositAmount = d.amount
       return sum + depositAmount
     }, 0)
     
     // חישוב יתרה פעילה (כולל מחזוריות, מפחיתים משיכות)
     const activeDepositAmount = await deposits.filter(d => d.status === 'active').reduce(async (sumPromise, d) => {
       const sum = await sumPromise
-      let depositAmount = d.amount
-      if (d.is_recurring === 1 && d.recurring_deposit_number) {
-        depositAmount = d.amount * d.recurring_deposit_number
-      }
+      // כל הפקדה מחזורית היא שורה עצמאית; אין להכפיל במספר ההפקדה בסדרה
+      const depositAmount = d.amount
       
       // הפחתת משיכות
       const withdrawals = await depositWithdrawalsService.getByDeposit(d.id)
