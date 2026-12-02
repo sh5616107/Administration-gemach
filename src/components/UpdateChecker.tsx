@@ -25,7 +25,7 @@ function renderInlineBold(line: string, keyPrefix: string) {
 }
 
 // רינדור פשוט של "מה חדש" (מקורו בסעיף CHANGELOG.md): כותרות ###, רשימות עם - ותת-רשימות מוזחות, והדגשות **טקסט**
-function ReleaseNotes({ text }: { text: string }) {
+export function ReleaseNotes({ text }: { text: string }) {
   const lines = text.split('\n')
 
   return (

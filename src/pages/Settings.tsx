@@ -62,6 +62,7 @@ import { relaunch } from '@tauri-apps/plugin-process'
 import { getVersion } from '@tauri-apps/api/app'
 import { invoke } from '@tauri-apps/api/core'
 import FundsManagement from '../components/funds/FundsManagement'
+import { ReleaseNotes, stripInstallFooter } from '../components/UpdateChecker'
 import { useThemeContext } from '../contexts/ThemeContext'
 import { Palette as PaletteIcon } from '@mui/icons-material'
 
@@ -1211,9 +1212,7 @@ export default function Settings() {
               <Typography variant="subtitle2" gutterBottom>
                 מה חדש:
               </Typography>
-              <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
-                {updateInfo.body}
-              </Typography>
+              <ReleaseNotes text={stripInstallFooter(updateInfo.body)} />
             </Box>
           )}
 
